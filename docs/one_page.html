@@ -40,7 +40,7 @@ the reader. The rules were committed to Git before the test was opened and have 
 <ul><li>We picked 12 stocks that are still large today, so results for both the system and buy and hold look better than they should.</li>
 <li>The system had about half its money invested on average, or less, and idle cash earns nothing in the test.</li>
 <li>A price gap can jump past a stop. Four of the 73 unseen trades lost slightly more than 1% (worst: 1.2%).</li>
-<li>Prices come from Yahoo Finance. Costs use one current rate for all years, and income tax is not included.</li></ul>
+<li>Prices come from Yahoo Finance, which has no usable NSE prices for one real session (18 March 2025), so that day is skipped. Costs use one current rate for all years, and income tax is not included.</li></ul>
 <h2>What we left out and why</h2>
 <ul><li><b>Short selling:</b> ordinary cash-market accounts cannot hold a short position overnight.</li>
 <li><b>Machine learning:</b> it is harder to explain each trade, and easier to overfit on 12 stocks.</li>
