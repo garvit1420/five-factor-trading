@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/garvit1420/five-factor-trading/actions/workflows/tests.yml/badge.svg?branch=dev)](https://github.com/garvit1420/five-factor-trading/actions/workflows/tests.yml)
 
-**See it without installing anything:** [decision explorer](https://garvit1420.github.io/five-factor-trading/reports/explorer.html),
+**See it without installing anything:** [dashboard](https://garvit1420.github.io/five-factor-trading/),
 [full report](https://garvit1420.github.io/five-factor-trading/reports/report.html) and
 [one-page summary](docs/one_page.pdf).
 
@@ -39,7 +39,7 @@ python run.py --final             # the same, plus the sealed 2025-26 test
 python -m pytest                  # tests, no internet needed
 ```
 
-Open `reports/explorer.html` to look at any decision, and `reports/report.html` for the full report. The same folder
+Open `reports/dashboard.html` to explore every decision and trade, and `reports/report.html` for the full report. The same folder
 has every trade and every daily decision as CSV.
 
 ## The five factors
@@ -89,5 +89,5 @@ Every number is in `config.yaml`.
 | `backtest.py` | Day-by-day simulation |
 | `experiments.py` | Rule search and "did it help?" checks |
 | `robustness.py` | Trade audit, luck test, crash and equal-investment comparisons |
-| `metrics.py`, `report.py`, `explorer.py` | Numbers, HTML report and decision explorer |
+| `metrics.py`, `report.py`, `dashboard.py` | Numbers, HTML report and interactive dashboard |
 | `seal.py` | Record of when the final test was opened |
