@@ -1,4 +1,4 @@
-"""Questions asked of the development data only."""
+"""Rule search and factor checks. Rules are only ever chosen on development data."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def is_best(table: pd.DataFrame, config: dict) -> bool:
     return all(best[name] == value for name, value in current.items())
 
 
-def ablation(market: Market, signals, config: dict) -> pd.DataFrame:
+def ablation(market: Market, signals, config: dict, period: str = "development") -> pd.DataFrame:
     """Remove one part at a time and see what the system loses."""
     versions = {"full system": config}
     for name in config["factors"]:
@@ -48,7 +48,7 @@ def ablation(market: Market, signals, config: dict) -> pd.DataFrame:
     )
     versions["no smaller size in drawdown"] = changed(config, risk__caution_risk=1.0)
     versions["no smaller size after target"] = changed(config, risk__risk_after_target=1.0)
-    table = pd.DataFrame({name: _run(market, signals, version) for name, version in versions.items()}).T
+    table = pd.DataFrame({name: _run(market, signals, version, period) for name, version in versions.items()}).T
     table["sharpe_change"] = table.sharpe - table.sharpe["full system"]
     return table
 
@@ -81,8 +81,8 @@ def factor_evidence(market: Market, signals, config: dict, horizon: int = 20, dr
     return pd.DataFrame(rows).T
 
 
-def _run(market: Market, signals, config: dict) -> dict:
-    result = backtest.run(market, signals, config, *config["periods"]["development"])
+def _run(market: Market, signals, config: dict, period: str = "development") -> dict:
+    result = backtest.run(market, signals, config, *config["periods"][period])
     numbers = metrics.summary(result, config)
     keys = ("total_return", "sharpe", "max_drawdown", "trades", "win_rate", "average_invested", "halted_on")
     return {key: numbers.get(key) for key in keys}

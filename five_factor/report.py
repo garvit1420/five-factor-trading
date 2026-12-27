@@ -69,6 +69,7 @@ def _page(s: dict) -> str:
         _table(s["ablation"]),
         "<p>Each factor alone: average return over the next 20 sessions after each vote. If the range from "
         "low to high includes zero, the factor alone shows no reliable edge.</p>", _table(s["evidence"]),
+        _test_ablation(s["test_ablation"]),
         f"<h2>All {len(s['search'])} rule combinations tried</h2>"
         "<p>The first row was chosen by development Sharpe. The rest are shown so the choice can be judged.</p>",
         _table(s["search"]),
@@ -78,6 +79,13 @@ def _page(s: dict) -> str:
     ]
     head = f"<!doctype html><meta charset=utf-8><title>Five-Factor Report</title><style>{STYLE}</style>"
     return head + "".join(parts)
+
+
+def _test_ablation(table: pd.DataFrame | None) -> str:
+    if table is None:
+        return ""
+    return ("<h3>The same removal check on the final test</h3><p>Calculated after the final result was known, "
+            "to learn what held up. No rule was changed because of it.</p>" + _table(table))
 
 
 def _seal_note(seal: dict | None) -> str:

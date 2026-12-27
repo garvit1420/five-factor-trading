@@ -43,6 +43,7 @@ def main(arguments: list[str] | None = None) -> None:
     page = report.write(options.output, {
         "config": settings, "quality": quality, "seal": opened, "periods": periods, "search": search,
         "ablation": ablation, "evidence": evidence,
+        "test_ablation": experiments.ablation(market, signals, settings, "test") if options.final else None,
         "latest": latest.set_index("stock").drop(columns="date"), "latest_date": latest.date.iloc[0].date(),
         "examples": examples.set_index("stock").drop(columns=["shares", "costs"]),
     })
