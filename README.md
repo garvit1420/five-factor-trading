@@ -1,5 +1,11 @@
 # Five-Factor Trading Decision System
 
+[![tests](https://github.com/garvit1420/five-factor-trading/actions/workflows/tests.yml/badge.svg?branch=dev)](https://github.com/garvit1420/five-factor-trading/actions/workflows/tests.yml)
+
+**See it without installing anything:** [decision explorer](https://garvit1420.github.io/five-factor-trading/reports/explorer.html),
+[full report](https://garvit1420.github.io/five-factor-trading/reports/report.html) and
+[one-page summary](docs/one_page.pdf).
+
 Each day after the market closes, the system looks at 12 large NSE stocks. Five factors vote on each one,
 and it decides to **buy, sell, hold or stay out**, with a written reason. It then shows how those decisions
 would have performed from 2018 onwards, after costs.
@@ -14,8 +20,9 @@ It uses historical data only. No real money is involved, and this is not investm
 | 2024, check | +1.0% | +6.8% | -8.5% | -9.4% |
 | **2025-2026, unseen** | **-1.4%** | **+6.5%** | **-10.4%** | **-17.3%** |
 
-The system fell less than the market but did not make money on unseen data. The [one-page summary](docs/one_page.pdf)
-explains the design, limits and AI log. Download [the full report](reports/report.html) and open it in a browser.
+The system fell less than the market but did not make money on unseen data. In the 2020 crash it fell 3.0% while buy
+and hold fell 36.3%. Even so, simply investing less would have returned more in all three periods, and our unseen
+result beat only about 60% of 200 runs with the votes moved to wrong dates.
 
 ## Run it
 
@@ -32,7 +39,8 @@ python run.py --final             # the same, plus the sealed 2025-26 test
 python -m pytest                  # tests, no internet needed
 ```
 
-Open `reports/report.html` for the full report. The same folder has every trade and every daily decision as CSV.
+Open `reports/explorer.html` to look at any decision, and `reports/report.html` for the full report. The same folder
+has every trade and every daily decision as CSV.
 
 ## The five factors
 
@@ -67,6 +75,7 @@ Every number is in `config.yaml`.
 - A decision at today's close is filled at tomorrow's open. Tests hide the future and check that nothing changes.
 - Rules are chosen on 2018-2023 only. 2024 is a check, and 2025-26 stayed sealed until the rules were final.
 - Opening the sealed data writes to `test_ledger.json`. If a rule changes afterwards, the report says so.
+- Separate code checks every trade again from raw prices. The run fails if one does not match.
 - The report shows all 24 rule combinations we tried. `RESEARCH_LOG.md` covers the version that failed.
 
 ## Code map
@@ -79,5 +88,6 @@ Every number is in `config.yaml`.
 | `risk.py` | Position size, costs, price range |
 | `backtest.py` | Day-by-day simulation |
 | `experiments.py` | Rule search and "did it help?" checks |
-| `metrics.py`, `report.py` | Numbers and HTML report |
+| `robustness.py` | Trade audit, luck test, crash and equal-investment comparisons |
+| `metrics.py`, `report.py`, `explorer.py` | Numbers, HTML report and decision explorer |
 | `seal.py` | Record of when the final test was opened |

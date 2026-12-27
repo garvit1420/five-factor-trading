@@ -57,7 +57,23 @@
       "sharpe_95_range": [
         -0.01598464040690824,
         1.8035552384650764
-      ]
+      ],
+      "audit": {
+        "trades_checked": 280,
+        "problems": 0
+      },
+      "same_exposure_buy_and_hold": {
+        "total_return": 0.5286738381681604,
+        "yearly_return": 0.07488535504090121,
+        "sharpe": 0.9158260526685583,
+        "max_drawdown": -0.18398526304113494
+      },
+      "worst_fall": {
+        "from": "2020-01-16",
+        "to": "2020-03-23",
+        "buy_and_hold": -0.3628354897378635,
+        "system": -0.03042994841989277
+      }
     },
     "validation": {
       "strategy": {
@@ -93,7 +109,23 @@
       "sharpe_95_range": [
         -1.2805588144654114,
         2.623260558083575
-      ]
+      ],
+      "audit": {
+        "trades_checked": 67,
+        "problems": 0
+      },
+      "same_exposure_buy_and_hold": {
+        "total_return": 0.03578212055010588,
+        "yearly_return": 0.036670667274684376,
+        "sharpe": 0.5663569081982947,
+        "max_drawdown": -0.04756126251346826
+      },
+      "worst_fall": {
+        "from": "2024-09-26",
+        "to": "2024-11-21",
+        "buy_and_hold": -0.09357116984000202,
+        "system": -0.06976288769340222
+      }
     },
     "test": {
       "strategy": {
@@ -129,7 +161,29 @@
       "sharpe_95_range": [
         -1.3809704711839856,
         1.669111985986316
-      ]
+      ],
+      "audit": {
+        "trades_checked": 73,
+        "problems": 0
+      },
+      "same_exposure_buy_and_hold": {
+        "total_return": 0.031468297790200106,
+        "yearly_return": 0.016095015284106617,
+        "sharpe": 0.3063240604219961,
+        "max_drawdown": -0.07558805602136309
+      },
+      "worst_fall": {
+        "from": "2026-01-02",
+        "to": "2026-10-01",
+        "buy_and_hold": -0.17260783818034375,
+        "system": -0.10153167904955751
+      }
     }
+  },
+  "timing_luck": {
+    "runs": 200,
+    "actual_return": -0.01372198135202607,
+    "median_random_return": -0.03515939212448704,
+    "share_of_random_runs_beaten": 0.605
   }
 }

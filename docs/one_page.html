@@ -25,10 +25,16 @@ Akbas, Boehmer, Jiang and Koch (2022) on the tug of war between overnight and da
 <p><b>Did the factors help?</b> We removed each one and ran the system again. Volume and night-day helped in both 2018-23 and 2025-26,
 though night-day's effect on unseen data was very small. Fear and pullback helped only in 2018-23. Trend looked useless in 2018-23,
 yet helped most on unseen data. Tested alone, no factor's buy votes reliably beat its sell votes.</p>
+<h2>Harder questions we asked</h2>
+<ul><li><b>Does it protect money in a crash?</b> Yes, in the 2020 crash: from 16 January to 23 March, buy and hold fell 36.3% and our system fell 3.0%.</li>
+<li><b>Is that better than just investing less?</b> Not overall. Buy and hold with the same average amount invested returned more in all three
+periods (3.1% against our -1.4% on unseen data).</li>
+<li><b>Could the unseen result be luck?</b> Yes. We moved the votes to wrong dates 200 times, and our result beat about 60% of those runs.</li></ul>
 <h2>What makes the test trustworthy</h2>
 <ul><li><b>Sealed test.</b> Opening the 2025-26 data records a fingerprint of the rules. If they change later, the report warns
 the reader. The rules were committed to Git before the test was opened and have not changed since.</li>
 <li><b>No view of the future.</b> Orders fill at the next open. Tests hide or change later prices and check that past results stay the same.</li>
+<li><b>Every trade is checked twice.</b> Separate code rechecked all 420 trades against raw prices and found no problems.</li>
 <li><b>Failures are shown.</b> The report lists all 24 rule combinations, and the research log covers the first version, which hit its loss limit.</li></ul>
 <h2>Limits</h2>
 <ul><li>We picked 12 stocks that are still large today, so results for both the system and buy and hold look better than they should.</li>
