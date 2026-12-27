@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 
@@ -27,7 +28,9 @@ PERIODS = {
 
 def write(page: Path, market: Market, signals: Signals, sections: dict) -> Path:
     """``sections`` is the dictionary built in cli.py, shared with report.py."""
-    template = (Path(__file__).parent / "dashboard_template.html").read_text(encoding="utf-8")
+    here = Path(__file__).parent
+    font = base64.b64encode((here / "fonts" / "geist.woff").read_bytes()).decode()
+    template = (here / "dashboard_template.html").read_text(encoding="utf-8").replace("__FONT__", font)
     payload = json.dumps(_payload(market, signals, sections), separators=(",", ":"), allow_nan=False)
     page.write_text(template.replace("__DATA__", payload.replace("<", "\\u003c")), encoding="utf-8")
     return page
