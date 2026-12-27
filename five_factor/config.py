@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-FACTORS = ("trend", "momentum", "volume", "fear", "night_day")
+FACTORS = ("trend", "pullback", "volume", "fear", "night_day")
 
 
 def load(path: str | Path) -> dict:

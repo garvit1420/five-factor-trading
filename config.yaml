@@ -12,20 +12,20 @@ periods:
 
 factors:
   trend: {weight: 1, window: 200, band: 0.02}
-  momentum: {weight: 1, window: 126, skip: 5, threshold: 0.05}
+  pullback: {weight: 1, window: 5, history: 60, threshold: 1.0}
   volume: {weight: 1, window: 20, threshold: 0.10}
   fear: {weight: 1, window: 252, calm: 0.50, panic: 0.80}
   night_day: {weight: 1, window: 20, history: 252, threshold: 0.50}
 
 decision:
-  entry: 0.6     # weighted score in [-1, 1]; 0.6 = net three of five factors agree
+  entry: 0.4     # weighted score in [-1, 1]; 0.4 = two more votes for than against
   exit: -0.2
 
 risk:
   capital: 1000000            # rupees, for each period
   risk_per_trade: 0.01        # planned loss if the stop is hit
   atr_window: 20
-  atr_multiple: 3.0
+  atr_multiple: 5.0
   trailing_stop: true         # false = the stop stays where it was set at entry
   max_position: 0.20          # of equity in one stock
   monthly_target: 0.02

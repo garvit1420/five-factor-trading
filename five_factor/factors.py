@@ -18,10 +18,11 @@ def trend(market: Market, window: int, band: float) -> pd.DataFrame:
     return _vote(distance, high=band, low=-band)
 
 
-def momentum(market: Market, window: int, skip: int, threshold: float) -> pd.DataFrame:
-    """Six-month return, leaving out the last week because very recent moves often reverse."""
-    change = market.close.shift(skip) / market.close.shift(window) - 1
-    return _vote(change, high=threshold, low=-threshold)
+def pullback(market: Market, window: int, history: int, threshold: float) -> pd.DataFrame:
+    """Has the price just dropped (or jumped) more than this stock usually moves in a week?"""
+    daily = np.log(market.close).diff()
+    usual = daily.rolling(history).std() * np.sqrt(window)
+    return _vote(-daily.rolling(window).sum() / usual, high=threshold, low=-threshold)
 
 
 def volume(market: Market, window: int, threshold: float) -> pd.DataFrame:
@@ -58,7 +59,7 @@ def _vote(value: pd.DataFrame, high: float, low: float) -> pd.DataFrame:
 
 
 FACTOR_FUNCTIONS = {
-    "trend": trend, "momentum": momentum, "volume": volume, "fear": fear, "night_day": night_day,
+    "trend": trend, "pullback": pullback, "volume": volume, "fear": fear, "night_day": night_day,
 }
 
 

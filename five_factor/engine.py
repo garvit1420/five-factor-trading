@@ -8,7 +8,7 @@ BUY, SELL, HOLD, STAY_OUT = "BUY", "SELL", "HOLD", "STAY OUT"
 
 WORDS = {
     "trend": {1: "price above long-run average", 0: "no clear trend", -1: "price below long-run average"},
-    "momentum": {1: "strong six-month rise", 0: "flat six months", -1: "six-month fall"},
+    "pullback": {1: "unusual dip this week", 0: "normal week", -1: "unusual jump this week"},
     "volume": {1: "volume favours buyers", 0: "volume is balanced", -1: "volume favours sellers"},
     "fear": {1: "market is calm", 0: "market fear is normal", -1: "market fear is high"},
     "night_day": {1: "buyers strong overnight", 0: "night and day agree", -1: "buyers weak overnight"},
