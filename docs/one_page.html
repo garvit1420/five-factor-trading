@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Five-Factor Trading Decision System: one page</title>
+<style>
+@page{size:A4;margin:11mm 13mm}
+body{font:9.1pt/1.34 "Segoe UI",Arial,sans-serif;color:#1b2430;margin:0}
+h1{font-size:15pt;margin:0 0 2pt}h2{font-size:10.4pt;margin:7pt 0 2pt;color:#1f4fa8}
+p{margin:0 0 3pt}ul{margin:0;padding-left:13pt}li{margin-bottom:1.5pt}
+table{border-collapse:collapse;width:100%;margin:3pt 0}td,th{border-bottom:.6pt solid #cfd6df;padding:2pt 5pt;text-align:left;vertical-align:top}
+.n td:not(:first-child),.n th:not(:first-child){text-align:right}
+</style>
+<h1>Five-Factor Trading Decision System</h1>
+<p>A daily buy, sell or stay-out system for 12 large NSE stocks. <b>On unseen 2025-26 data it lost 1.4%, while buying and
+holding the same stocks made 6.5%.</b> It fell less along the way (10.4% against 17.3%). We would not trade it with real money.</p>
+<h2>Design</h2>
+<p>Five factors each vote +1, 0 or -1, and the score is their average: <b>trend</b> (200-day average), <b>pullback</b>
+(unusual one-week dip), <b>volume</b> (rising against falling days), <b>fear</b> (India VIX against its past year) and our own
+<b>night-day</b>. Buy at the next open at +0.4 or more, and sell at -0.2 or less or at a stop that follows the price up.
+A trade risks 1% of the account. The monthly target is 2%, and all trading stops after a 15% fall.</p>
+<p><b>Our own factor.</b> Night-day compares overnight moves with daytime moves for each stock. The idea came from research by
+Akbas, Boehmer, Jiang and Koch (2022) on the tug of war between overnight and daytime traders. The scoring is ours.</p>
+<h2>Results after costs</h2>
+<table class="n"><tr><th>Period</th><th>System</th><th>Buy and hold</th><th>System's largest fall</th><th>Buy and hold's largest fall</th><th>Win rate</th><th>Months at target</th></tr>
+<tr><td>2018-23, rules chosen here</td><td>+42.9%</td><td>+137.4%</td><td>-12.4%</td><td>-36.3%</td><td>48.6%</td><td>16 of 72</td></tr>
+<tr><td>2024, check</td><td>+1.0%</td><td>+6.8%</td><td>-8.5%</td><td>-9.4%</td><td>53.7%</td><td>2 of 12</td></tr>
+<tr><td><b>2025-26, unseen</b></td><td><b>-1.4%</b></td><td><b>+6.5%</b></td><td><b>-10.4%</b></td><td><b>-17.3%</b></td><td><b>28.8%</b></td><td><b>4 of 24</b></td></tr></table>
+<p><b>Did the factors help?</b> We removed each one and ran the system again. Volume and night-day helped in both 2018-23 and 2025-26,
+though night-day's effect on unseen data was very small. Fear and pullback helped only in 2018-23. Trend looked useless in 2018-23,
+yet helped most on unseen data. Tested alone, no factor's buy votes reliably beat its sell votes.</p>
+<h2>What makes the test trustworthy</h2>
+<ul><li><b>Sealed test.</b> Opening the 2025-26 data records a fingerprint of the rules. If they change later, the report warns
+the reader. The rules were committed to Git before the test was opened and have not changed since.</li>
+<li><b>No view of the future.</b> Orders fill at the next open. Tests hide or change later prices and check that past results stay the same.</li>
+<li><b>Failures are shown.</b> The report lists all 24 rule combinations, and the research log covers the first version, which hit its loss limit.</li></ul>
+<h2>Limits</h2>
+<ul><li>We picked 12 stocks that are still large today, so results for both the system and buy and hold look better than they should.</li>
+<li>The system had about half its money invested on average, or less, and idle cash earns nothing in the test.</li>
+<li>A price gap can jump past a stop. Four of the 73 unseen trades lost slightly more than 1% (worst: 1.2%).</li>
+<li>Prices come from Yahoo Finance. Costs use one current rate for all years, and income tax is not included.</li></ul>
+<h2>What we left out and why</h2>
+<ul><li><b>Short selling:</b> ordinary cash-market accounts cannot hold a short position overnight.</li>
+<li><b>Machine learning:</b> it is harder to explain each trade, and easier to overfit on 12 stocks.</li>
+<li><b>Live trading and news data:</b> not needed to answer whether the rules work.</li></ul>
+<h2>AI log</h2>
+<p>An AI coding assistant wrote most of the code, tests and first drafts of the documents.</p>
+<table><tr><th>What it got wrong</th><th>What was changed or rejected</th></tr>
+<tr><td>Its first stop was too tight: 71 of 83 trades were stopped out and the account hit its loss limit.</td><td>Tested wider stops and smaller trades during a drawdown.</td></tr>
+<tr><td>It chose trend and momentum, which are nearly the same idea.</td><td>Rejected momentum and added pullback.</td></tr>
+<tr><td>Its test for the account loss limit used an example that could never reach the limit.</td><td>Rewrote the example so the limit is really hit.</td></tr></table>
+</html>

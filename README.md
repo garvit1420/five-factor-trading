@@ -6,6 +6,17 @@ would have performed from 2018 onwards, after costs.
 
 It uses historical data only. No real money is involved, and this is not investment advice.
 
+## Result
+
+| Period | System | Buy and hold | System's largest fall | Buy and hold's largest fall |
+|---|---|---|---|---|
+| 2018-2023, rules chosen here | +42.9% | +137.4% | -12.4% | -36.3% |
+| 2024, check | +1.0% | +6.8% | -8.5% | -9.4% |
+| **2025-2026, unseen** | **-1.4%** | **+6.5%** | **-10.4%** | **-17.3%** |
+
+The system fell less than the market but did not make money on unseen data. The [one-page summary](docs/one_page.pdf)
+explains the design, limits and AI log. Download [the full report](reports/report.html) and open it in a browser.
+
 ## Run it
 
 You need Python 3.12 and an internet connection for the first run.
@@ -54,7 +65,7 @@ Every number is in `config.yaml`.
 ## How we keep the test honest
 
 - A decision at today's close is filled at tomorrow's open. Tests hide the future and check that nothing changes.
-- Rules are chosen on 2018-2023 only. 2024 is a check, and 2025-26 stays sealed.
+- Rules are chosen on 2018-2023 only. 2024 is a check, and 2025-26 stayed sealed until the rules were final.
 - Opening the sealed data writes to `test_ledger.json`. If a rule changes afterwards, the report says so.
 - The report shows all 24 rule combinations we tried. `RESEARCH_LOG.md` covers the version that failed.
 
