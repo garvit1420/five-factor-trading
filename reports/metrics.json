@@ -1,0 +1,135 @@
+{
+  "seal": {
+    "system": "2f6d9dfeedaf",
+    "first_system_tested": true,
+    "systems_tested": 1
+  },
+  "data": {
+    "rows_received": 36528,
+    "duplicate_rows_removed": 0,
+    "impossible_price_rows_removed": 0,
+    "no_trading_days_removed": [
+      "2025-03-18",
+      "2026-01-15"
+    ],
+    "stock_days_filled_from_past": 0,
+    "vix_days_filled_from_past": 19,
+    "moves_over_20_percent": [
+      "SBIN 2017-10-25 +27.7%",
+      "AXISBANK 2020-03-23 -27.9%"
+    ],
+    "sessions": 2609,
+    "first": "2016-06-01",
+    "last": "2026-12-24"
+  },
+  "results": {
+    "development": {
+      "strategy": {
+        "total_return": 0.4294070084101258,
+        "yearly_return": 0.06267533353407329,
+        "sharpe": 0.9219041850920305,
+        "max_drawdown": -0.12359752543153579,
+        "average_invested": 0.46366068229561896,
+        "costs_paid": 63203.1013599109,
+        "months": 72,
+        "months_target_met": 16,
+        "halted_on": null,
+        "trades": 280,
+        "win_rate": 0.4857142857142857,
+        "average_win": 6523.2457852578345,
+        "average_loss": -3178.8501276731904,
+        "profit_factor": 1.938072886167152,
+        "worst_trade_pct_of_equity": -0.010483904554385063,
+        "trades_beyond_risk_limit": 2
+      },
+      "buy_and_hold": {
+        "total_return": 1.373914674547831,
+        "yearly_return": 0.15847689834856915,
+        "sharpe": 0.9158260526685489,
+        "max_drawdown": -0.3628354897378635
+      },
+      "nifty": {
+        "total_return": 1.063623499631889,
+        "yearly_return": 0.13119126084967103,
+        "sharpe": 0.7694538065899598,
+        "max_drawdown": -0.38439852452742107
+      },
+      "sharpe_95_range": [
+        -0.01598464040690824,
+        1.8035552384650764
+      ]
+    },
+    "validation": {
+      "strategy": {
+        "total_return": 0.009838880399567485,
+        "yearly_return": 0.010080058566292571,
+        "sharpe": 0.1720254831048527,
+        "max_drawdown": -0.0849608118197911,
+        "average_invested": 0.49855133293986753,
+        "costs_paid": 18884.24136895742,
+        "months": 12,
+        "months_target_met": 2,
+        "halted_on": null,
+        "trades": 67,
+        "win_rate": 0.5373134328358209,
+        "average_win": 3155.3829005090834,
+        "average_loss": -3346.9323877019174,
+        "profit_factor": 1.0948280998630064,
+        "worst_trade_pct_of_equity": -0.010414193656643294,
+        "trades_beyond_risk_limit": 1
+      },
+      "buy_and_hold": {
+        "total_return": 0.06822634803058203,
+        "yearly_return": 0.06994730768837232,
+        "sharpe": 0.5663569081983174,
+        "max_drawdown": -0.09357116984000202
+      },
+      "nifty": {
+        "total_return": 0.0875222660593884,
+        "yearly_return": 0.08975003857621489,
+        "sharpe": 0.6816701566404302,
+        "max_drawdown": -0.10932807593868799
+      },
+      "sharpe_95_range": [
+        -1.2805588144654114,
+        2.623260558083575
+      ]
+    },
+    "test": {
+      "strategy": {
+        "total_return": -0.01372198135202607,
+        "yearly_return": -0.00709512601959017,
+        "sharpe": -0.08048201513260185,
+        "max_drawdown": -0.10412222682245675,
+        "average_invested": 0.4259030159225513,
+        "costs_paid": 18898.341025663638,
+        "months": 24,
+        "months_target_met": 4,
+        "halted_on": null,
+        "trades": 73,
+        "win_rate": 0.2876712328767123,
+        "average_win": 9178.722600245415,
+        "average_loss": -3970.676076099594,
+        "profit_factor": 0.9335417315056006,
+        "worst_trade_pct_of_equity": -0.011763717468757215,
+        "trades_beyond_risk_limit": 4
+      },
+      "buy_and_hold": {
+        "total_return": 0.06463634708481636,
+        "yearly_return": 0.03280383580325075,
+        "sharpe": 0.30632406042202104,
+        "max_drawdown": -0.17260783818034375
+      },
+      "nifty": {
+        "total_return": 0.06475619973569402,
+        "yearly_return": 0.03286375197148894,
+        "sharpe": 0.30684367090022546,
+        "max_drawdown": -0.1556010444341479
+      },
+      "sharpe_95_range": [
+        -1.3809704711839856,
+        1.669111985986316
+      ]
+    }
+  }
+}
