@@ -368,7 +368,7 @@ const nameTheme = () => { $("theme").textContent = dark() ? "Light mode" : "Dark
 $("theme").onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; nameTheme(); };
 const short = {development: "2018-2023", validation: "2024", test: "2025-2026 unseen"};
 $("period").append(...data.periods.map((p, i) => el("button", {id: "period" + i, title: p.label, onclick: () => { state.period = i; state.day = null; render(); }}, short[p.key])));
-$("seal").textContent = !data.seal ? "Final test still sealed" : data.seal.first_system_tested ? "Rules unchanged since the final test" : "Rules changed after the final test";
+if (data.seal && !data.seal.first_system_tested) $("seal").textContent = "Rules changed after the final test";
 addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
 addEventListener("resize", () => redraw.forEach(draw => draw()));
 nameTheme();
