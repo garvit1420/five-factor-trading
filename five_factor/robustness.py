@@ -70,6 +70,7 @@ def timing_luck(market: Market, signals: Signals, config: dict, period: str, run
         "actual_return": float(actual),
         "median_random_return": float(np.median(returns)),
         "share_of_random_runs_beaten": float(np.mean(np.array(returns) < actual)),
+        "random_returns": [round(float(value), 4) for value in returns],
     }
 
 

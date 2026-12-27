@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from . import backtest, config, data, experiments, explorer, metrics, report, robustness, seal
+from . import backtest, config, dashboard, data, experiments, metrics, report, robustness, seal
 
 
 def main(arguments: list[str] | None = None) -> None:
@@ -42,27 +42,25 @@ def main(arguments: list[str] | None = None) -> None:
     latest = last.decisions[last.decisions.date == last.decisions.date.max()]
     trades = last.trades.sort_values("profit")
     examples = trades.iloc[[0, 1, 2, -3, -2, -1]] if len(trades) > 6 else trades
-    page = report.write(
-        options.output,
-        {
-            "config": settings,
-            "quality": quality,
-            "seal": opened,
-            "periods": periods,
-            "search": search,
-            "ablation": ablation,
-            "evidence": evidence,
-            "test_ablation": experiments.ablation(market, signals, settings, "test") if options.final else None,
-            "latest": latest.set_index("stock").drop(columns="date"),
-            "latest_date": latest.date.iloc[0].date(),
-            "luck": luck,
-            "examples": examples.set_index("stock").drop(columns=["shares", "costs"]),
-        },
-    )
-    explorer.write(options.output / "explorer.html", market, signals, periods, settings)
+    sections = {
+        "config": settings,
+        "quality": quality,
+        "seal": opened,
+        "periods": periods,
+        "search": search,
+        "ablation": ablation,
+        "evidence": evidence,
+        "test_ablation": experiments.ablation(market, signals, settings, "test") if options.final else None,
+        "latest": latest.set_index("stock").drop(columns="date"),
+        "latest_date": latest.date.iloc[0].date(),
+        "luck": luck,
+        "examples": examples.set_index("stock").drop(columns=["shares", "costs"]),
+    }
+    page = report.write(options.output, sections)
+    screen = dashboard.write(options.output / "dashboard.html", market, signals, sections)
     _print_results(periods, opened)
-    print(f"\nFull report:       {page.resolve()}")
-    print(f"Decision explorer: {(options.output / 'explorer.html').resolve()}")
+    print(f"\nDashboard:   {screen.resolve()}")
+    print(f"Full report: {page.resolve()}")
 
 
 def _period(market: data.Market, signals: backtest.Signals, settings: dict, name: str) -> dict:

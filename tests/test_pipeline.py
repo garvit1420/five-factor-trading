@@ -53,7 +53,10 @@ def test_normal_run_keeps_the_test_period_sealed(workspace):
     numbers = json.loads((workspace / "reports" / "metrics.json").read_text())
     assert set(numbers["results"]) == {"development", "validation"}
     assert not (workspace / "test_ledger.json").exists()
-    assert "2020-0" not in (workspace / "reports" / "explorer.html").read_text(encoding="utf-8")
+    page = (workspace / "reports" / "dashboard.html").read_text(encoding="utf-8")
+    shown = json.loads(page.split('type="application/json">')[1].split("</script>")[0])
+    assert shown.pop("quality")["last"].startswith("2020")  # the data check covers the whole download
+    assert "2020-0" not in json.dumps(shown)  # nothing else mentions a day in the test period
 
 
 def test_final_run_writes_every_output(workspace):

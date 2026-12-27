@@ -89,7 +89,7 @@ def _page(s: dict) -> str:
         "<p class=note>Nifty 50 is the price index, without dividends or costs. Idle cash earns nothing. "
         "The Sharpe range is a 95% range from resampling 20-day blocks: a range that includes zero means "
         "the result could be luck.</p>",
-        "<p><a href='explorer.html'>Open the decision explorer</a> to see the five votes for any stock on any day.</p>",
+        "<p><a href='dashboard.html'>Open the dashboard</a> to see the five votes for any stock on any day.</p>",
         "<h2>Harder questions</h2>",
         _hard_questions(s["periods"], s["luck"]),
     ]

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five-Factor Trading Decision System</title>
+<style>
+:root{color-scheme:light;--page:#f4f6f8;--card:#fff;--ink:#17202b;--soft:#5b6675;--line:#dfe4ea;--ours:#257de0;--other:#87919e;--good:#0aac23;--good-ink:#006c10;--bad:#dc3c3d;--bad-ink:#b3262a;--tint:#e7f1fd;--met:#dff3e2}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#0f1318;--card:#191f27;--ink:#eceff3;--soft:#a0aab7;--line:#2d3641;--ours:#338ced;--other:#7d8896;--good-ink:#3fc756;--bad-ink:#f07a7b;--tint:#1b2f47;--met:#17381f}}
+:root[data-theme=dark]{color-scheme:dark;--page:#0f1318;--card:#191f27;--ink:#eceff3;--soft:#a0aab7;--line:#2d3641;--ours:#338ced;--other:#7d8896;--good-ink:#3fc756;--bad-ink:#f07a7b;--tint:#1b2f47;--met:#17381f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.brand{font-weight:650;white-space:nowrap}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1}
+nav a{color:var(--soft);text-decoration:none;padding:7px 12px;border-radius:6px;white-space:nowrap}
+nav a:hover{color:var(--ink)}nav a[aria-current]{background:var(--tint);color:var(--ink);font-weight:600}
+main{max-width:1240px;margin:auto;padding:26px 20px 60px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.18;letter-spacing:-.015em;margin:0 0 6px;max-width:24ch;text-wrap:balance}
+h2{font-size:17px;margin:0 0 4px}p{margin:0 0 12px;max-width:72ch}.soft{color:var(--soft)}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:38px}
+button{cursor:pointer}button:hover{border-color:var(--soft)}
+:focus-visible{outline:2px solid var(--ours);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0}
+.stack{display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start}
+.half{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:8px}
+.stats div{padding:14px 18px;border-left:1px solid var(--line)}.stats div:first-child{border-left:0}
+.stats dt{color:var(--soft);font-size:14px}.stats dd{margin:0}.stats .n{font-size:28px;font-weight:650;line-height:1.25;letter-spacing:-.01em}
+dl{margin:0}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:12px}.live{cursor:crosshair;touch-action:pan-y}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin:6px 0;min-height:22px}
+.legend b:not([class]){color:var(--ink)}.legend b{font-variant-numeric:tabular-nums}.key{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.up{color:var(--good-ink)}.down{color:var(--bad-ink)}
+.votes{display:inline-flex;gap:3px;vertical-align:middle}
+.votes i{width:18px;height:18px;border-radius:3px;display:block;font:700 15px/18px Arial,sans-serif;font-style:normal;text-align:center;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.votes .p{background:var(--good);color:#06240b;box-shadow:none}.votes .m{background:var(--bad);color:#fff;box-shadow:none}
+.scroll{overflow:auto}.tall{max-height:620px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--soft);font-weight:500;position:sticky;top:0;background:var(--card)}
+.l{text-align:left}td.wrap{white-space:normal;min-width:190px}
+tr.go{cursor:pointer}tr.go:hover td{background:var(--tint)}tr:last-child td{border-bottom:0}
+th button{border:0;background:none;color:inherit;padding:0;min-height:0}
+.met{background:var(--met);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}.controls label{display:grid;font-size:13px;color:var(--soft)}
+#verdict{font-size:30px;font-weight:650;line-height:1.2;margin-top:2px}
+.vote{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:start}.vote small{display:block;color:var(--soft);font-size:14px}
+.zero{display:grid;grid-template-columns:1fr 1fr;width:150px;height:14px;background:linear-gradient(var(--soft),var(--soft)) center/1px 100% no-repeat}
+.zero span{height:100%;border-radius:0 3px 3px 0;background:var(--good);grid-column:2}.zero span.neg{background:var(--bad);grid-column:1;justify-self:end;border-radius:3px 0 0 3px}
+@media(max-width:920px){.split,.half{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}nav{order:3;flex-basis:100%}.brand{flex:1}}
+@media(max-width:560px){#period{order:4;flex:1 0 100%}}
+@media(max-width:480px){main{padding:20px 12px 40px}.bar{padding:10px 12px}.card{padding:14px}.stats .n{font-size:23px}nav a{padding:7px 9px}}
+</style>
+<header><div class="bar">
+  <span class="brand">Five-Factor System</span>
+  <nav aria-label="Screens"><a href="#overview">Overview</a><a href="#decisions">Decisions</a><a href="#trades">Trades</a><a href="#factors">Factors</a><a href="#trust">Trust</a></nav>
+  <select id="period" aria-label="Period"></select>
+  <button id="theme">Dark mode</button>
+</div></header>
+<main id="view"></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id), root = document.documentElement;
+const state = {period: data.periods.length - 1, stock: data.periods[0].stocks.SBIN ? "SBIN" : Object.keys(data.periods[0].stocks)[0], day: null, sort: "in", down: false, only: "", result: ""};
+const P = () => data.periods[state.period];
+let redraw = [];
+
+/* Formatting */
+const sign = n => n > 0 ? "+" : n < 0 ? "−" : "";
+const percent = (n, d = 1) => `${n < 0 ? "−" : ""}${Math.abs(n * 100).toFixed(d)}%`;
+const signed = (n, d = 1) => sign(+(n * 100).toFixed(d)) + Math.abs(n * 100).toFixed(d) + "%";
+const rupees = (n, d = 0) => "₹" + Math.abs(n).toLocaleString("en-IN", {maximumFractionDigits: d, minimumFractionDigits: d});
+const money = n => sign(n) + rupees(n);
+const tone = n => n > 0 ? "up" : n < 0 ? "down" : "";
+const moved = n => `${n < 0 ? "lost" : "made"} ${Math.abs(n * 100).toFixed(1)}%`;
+const day = text => new Date(text + "T00:00").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+const verdicts = {BUY: "▲ Buy", SELL: "▼ Sell", HOLD: "Hold", "STAY OUT": "Stay out"};
+
+/* Building blocks. Text always goes in as text, never as HTML. */
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) key in node && key !== "style" ? node[key] = value : node.setAttribute(key, value);
+  node.append(...children.flat().filter(child => child !== null));
+  return node;
+}
+function shape(parent, tag, props, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return parent.appendChild(node);
+}
+const card = (title, note, ...children) => el("section", {className: "card"}, el("h2", {}, title), note ? el("p", {className: "soft"}, note) : null, children);
+function table(heads, rows, extra = "") {
+  return el("div", {className: "scroll " + extra, tabIndex: 0}, el("table", {}, el("thead", {}, el("tr", {}, heads.map((h, i) => el("th", {className: i && h !== "Question it asks" ? "" : "l"}, h)))), el("tbody", {}, rows)));
+}
+const cells = values => values.map((value, i) => value instanceof Node && value.tagName === "TD" ? value : el("td", {className: i ? "" : "l"}, value ?? ""));
+const row = (...values) => el("tr", {}, cells(values));
+function goRow(action, ...values) {
+  const node = el("tr", {className: "go", tabIndex: 0, onclick: action}, cells(values));
+  node.onkeydown = event => { if (event.key === "Enter") action(); };
+  return node;
+}
+const mark = vote => el("i", {className: vote > 0 ? "p" : vote < 0 ? "m" : ""}, vote > 0 ? "+" : vote < 0 ? "−" : "0");
+const votesAt = (stock, i) => P().stocks[stock].votes.map(list => list[i]);
+function voteStrip(stock, i) {
+  const votes = votesAt(stock, i);
+  const label = votes.map((v, k) => `${data.factors[k].name}: ${data.factors[k].words[v]}`).join("; ");
+  return el("span", {className: "votes", role: "img", "aria-label": label, title: label}, votes.map(mark));
+}
+
+/* One chart for every line: gridlines, crosshair, keyboard and a readout callback. */
+function lineChart({dates, series, height, format, marks = [], onPoint, onPick, label, top = null}) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "live"); svg.setAttribute("tabindex", 0); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label);
+  svg.style.height = height + "px";
+  const pad = {l: 62, r: 12, t: 10, b: 24};
+  let width = 700, x, y, hair, dots, current = dates.length - 1;
+  const draw = () => {
+    svg.replaceChildren();
+    width = svg.clientWidth || 700;
+    const all = series.flatMap(s => s.values).concat(marks.map(m => m.value));
+    let low = Math.min(...all), high = top ?? Math.max(...all);
+    const raw = (high - low || 1) / (height > 200 ? 5 : 3), size = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 5, 10].find(m => m * size >= raw) * size;
+    low = Math.floor(low / step) * step; high = top ?? Math.ceil(high / step) * step;
+    x = i => pad.l + i / (dates.length - 1) * (width - pad.l - pad.r);
+    y = v => height - pad.b - (v - low) / (high - low) * (height - pad.t - pad.b);
+    for (let v = low; v <= high + step / 1000; v += step) {
+      shape(svg, "line", {x1: pad.l, x2: width - pad.r, y1: y(v), y2: y(v), stroke: "var(--line)"});
+      shape(svg, "text", {x: pad.l - 8, y: y(v) + 4, "text-anchor": "end"}, format(v));
+    }
+    const count = Math.max(2, Math.floor(width / 150));
+    for (let k = 0; k < count; k++) {
+      const i = Math.round(k * (dates.length - 1) / (count - 1));
+      shape(svg, "text", {x: x(i), y: height - 5, "text-anchor": k === 0 ? "start" : k === count - 1 ? "end" : "middle"}, new Date(dates[i] + "T00:00").toLocaleDateString("en-GB", {month: "short", year: "numeric"}));
+    }
+    for (const s of series) shape(svg, "path", {d: s.values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(""), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round"});
+    for (const m of marks) {
+      const a = x(m.i), b = y(m.value), d = 6 * m.side;
+      shape(svg, "path", {d: `M${a} ${b - d}L${a - 6} ${b + d}L${a + 6} ${b + d}Z`, fill: m.side > 0 ? "var(--good)" : "var(--bad)", stroke: "var(--card)", "stroke-width": 1.5});
+    }
+    hair = shape(svg, "line", {y1: pad.t, y2: height - pad.b, stroke: "var(--soft)", "stroke-dasharray": "3 3"});
+    dots = series.map(s => shape(svg, "circle", {r: 4.5, fill: s.color, stroke: "var(--card)", "stroke-width": 2}));
+    svg.point(current);
+  };
+  svg.point = i => {
+    current = Math.max(0, Math.min(dates.length - 1, i));
+    if (!hair) return;
+    hair.setAttribute("x1", x(current)); hair.setAttribute("x2", x(current));
+    dots.forEach((dot, k) => { dot.setAttribute("cx", x(current)); dot.setAttribute("cy", y(series[k].values[current])); });
+  };
+  const at = event => Math.round((event.clientX - svg.getBoundingClientRect().left - pad.l) / (width - pad.l - pad.r) * (dates.length - 1));
+  svg.onpointermove = event => onPoint(Math.max(0, Math.min(dates.length - 1, at(event))));
+  svg.onpointerleave = () => onPoint(null);
+  svg.onclick = event => onPick?.(at(event));
+  svg.onkeydown = event => {
+    const move = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+    if (move) { event.preventDefault(); const i = Math.max(0, Math.min(dates.length - 1, current + move)); (onPick ?? onPoint)(i); }
+  };
+  redraw.push(draw);
+  return svg;
+}
+function key(color, name, value) { return el("span", {}, el("span", {className: "key", style: `background:${color}`}), name + " ", el("b", {}, value)); }
+
+/* Screens */
+function overview() {
+  const p = P(), own = p.strategy, hold = p.benchmark, last = p.dates.length - 1;
+  const stat = (name, value, note, cls = "") => el("div", {}, el("dt", {}, name), el("dd", {className: "n " + cls}, value), el("dd", {className: "soft"}, note));
+  const fall = values => { let peak = data.capital; return values.map(v => (peak = Math.max(peak, v), v / peak - 1)); };
+  const falls = [fall(p.equity), fall(p.hold)], top = el("div", {className: "legend"}), low = el("div", {className: "legend"});
+  let a, b;
+  const point = i => {
+    const k = i ?? last;
+    a.point(k); b.point(k);
+    top.replaceChildren(el("span", {}, day(p.dates[k])), key("var(--ours)", "Our system", rupees(p.equity[k])), key("var(--other)", "Buy and hold", rupees(p.hold[k])));
+    low.replaceChildren(el("span", {}, day(p.dates[k])), key("var(--ours)", "Our system", percent(falls[0][k])), key("var(--other)", "Buy and hold", percent(falls[1][k])));
+  };
+  const pair = values => [{values: values[1], color: "var(--other)"}, {values: values[0], color: "var(--ours)"}];
+  a = lineChart({dates: p.dates, series: pair([p.equity, p.hold]), height: 300, format: v => `₹${(v / 1e5).toFixed(1)}L`, onPoint: point, label: "Account value over time for our system and buy and hold"});
+  b = lineChart({dates: p.dates, series: pair(falls), height: 150, top: 0, format: v => percent(v, 0), onPoint: point, label: "Fall from the highest account value so far"});
+  redraw.push(() => point(null));
+  const latest = Object.keys(p.stocks).map(stock => {
+    const s = p.stocks[stock];
+    return goRow(() => { state.stock = stock; state.day = last; location.hash = "decisions"; }, stock, voteStrip(stock, last), sign(s.score[last]) + Math.abs(s.score[last]).toFixed(1), el("td", {className: s.decision[last] === "BUY" ? "up" : s.decision[last] === "SELL" ? "down" : ""}, verdicts[s.decision[last]]));
+  });
+  return [
+    el("h1", {}, `Our system ${moved(own.total_return)}. Buy and hold ${moved(hold.total_return)}.`),
+    el("p", {className: "soft"}, `Results after costs for ${p.sentence}. 12 large NSE stocks, starting with ${rupees(data.capital)}. Past data only, not investment advice.`),
+    el("div", {className: "stack"},
+      el("dl", {className: "stats"},
+        stat("Return", signed(own.total_return), `Buy and hold ${signed(hold.total_return)}`, tone(own.total_return)),
+        stat("Largest fall", percent(own.max_drawdown), `Buy and hold ${percent(hold.max_drawdown)}`),
+        stat("Winning trades", percent(own.win_rate ?? 0), `of ${own.trades} trades`),
+        stat("Months at target", `${own.months_target_met} of ${own.months}`, `Target ${percent(data.target, 0)} a month`)),
+      el("div", {className: "split"},
+        card("Account value", null, top, a, el("h2", {style: "margin-top:18px"}, "Fall from the highest point"), low, b),
+        card(`Decisions on ${day(p.dates[last])}`, "Votes in order: trend, pullback, volume, fear, night-day. Select a stock to see why.", table(["Stock", "Votes", "Score", "Decision"], latest))),
+      card("Return each month", `Shaded months met the ${percent(data.target, 0)} target.`, monthTable(p)))];
+}
+function monthTable(p) {
+  const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], years = [...new Set(Object.keys(p.months).map(m => m.slice(0, 4)))];
+  return table(["Year", ...names], years.map(year => row(year, ...names.map((_, i) => {
+    const value = p.months[`${year}-${String(i + 1).padStart(2, "0")}`];
+    return el("td", {className: value === undefined ? "" : value >= data.target ? "met up" : tone(value)}, value === undefined ? "" : signed(value));
+  }))));
+}
+
+function decisions() {
+  const p = P(), s = p.stocks[state.stock], trades = p.trades.filter(t => t.stock === state.stock), last = p.dates.length - 1;
+  if (state.day === null || state.day > last) state.day = trades.length ? trades[0].in - 1 : last;
+  const when = el("div", {className: "soft"}), verdict = el("div", {id: "verdict"}), score = el("p", {}), votes = el("div");
+  const legend = el("div", {className: "legend"}, key("var(--ours)", "Closing price", ""), el("span", {}, el("b", {className: "up"}, "▲"), " Bought"), el("span", {}, el("b", {className: "down"}, "▼"), " Sold"));
+  const show = i => {
+    chart.point(i);
+    when.textContent = `${day(p.dates[i])}, closing price ${rupees(s.close[i], 2)}`;
+    verdict.textContent = verdicts[s.decision[i]];
+    verdict.className = s.decision[i] === "BUY" ? "up" : s.decision[i] === "SELL" ? "down" : "";
+    score.textContent = `Score ${sign(s.score[i])}${Math.abs(s.score[i]).toFixed(1)}. Buy at +${data.entry} or more, sell at −${Math.abs(data.exit)} or less.`;
+    votes.replaceChildren(...data.factors.map((factor, k) => el("div", {className: "vote"}, el("span", {className: "votes"}, mark(s.votes[k][i])), el("div", {}, factor.name, el("small", {}, factor.words[s.votes[k][i]])))));
+  };
+  const pick = i => { state.day = Math.max(0, Math.min(last, i)); show(state.day); };
+  const chart = lineChart({dates: p.dates, series: [{values: s.close, color: "var(--ours)"}], height: 390, format: v => rupees(v), onPoint: i => show(i ?? state.day), onPick: pick, label: `${state.stock} closing price with our trades`,
+    marks: trades.flatMap(t => [{i: t.in, value: t.buy, side: 1}, {i: t.out, value: t.sell, side: -1}])});
+  redraw.push(() => show(state.day));
+  const stock = el("select", {id: "stock", onchange: e => { state.stock = e.target.value; state.day = null; render(); }}, Object.keys(p.stocks).map(name => el("option", {value: name, selected: name === state.stock}, name)));
+  return [
+    el("h1", {}, "Why did it buy, sell or stay out?"),
+    el("p", {className: "soft"}, "Point at the chart to read any day, or click to keep it selected. A decision at the close is carried out at the next day's open."),
+    el("div", {className: "controls"}, el("label", {}, "Stock", stock), el("button", {id: "back", onclick: () => pick(state.day - 1)}, "Previous day"), el("button", {id: "next", onclick: () => pick(state.day + 1)}, "Next day"),
+      el("button", {id: "buy", onclick: () => { const t = trades.find(t => t.in - 1 > state.day) ?? trades[0]; if (t) pick(t.in - 1); }}, "Next buy")),
+    el("div", {className: "stack"},
+      el("div", {className: "split"}, card(`${state.stock}, ${p.label}`, null, legend, chart), el("section", {className: "card", "aria-live": "polite"}, when, verdict, score, votes)),
+      card(`${state.stock} trades`, "Select a trade to see the decision behind it.", tradeTable(trades, t => { pick(t.in - 1); scrollTo({top: 0, behavior: "smooth"}); })))];
+}
+
+const columns = [["stock", "Stock"], ["in", "Bought"], ["out", "Sold"], ["shares", "Shares"], ["buy", "Buy price"], ["sell", "Sell price"], ["profit", "Profit after costs"], ["why", "Why it was sold"]];
+function tradeTable(trades, action, sortable = false) {
+  const p = P(), box = table(columns.map(c => c[1]), trades.length ? trades.map(t => goRow(() => action(t), t.stock, day(p.dates[t.in]), day(p.dates[t.out]), t.shares, rupees(t.buy, 2), rupees(t.sell, 2), el("td", {className: tone(t.profit)}, money(t.profit)), t.why)) : [el("tr", {}, el("td", {className: "l", colSpan: 8}, "No trades match."))], "tall");
+  if (sortable) box.querySelectorAll("th").forEach((th, i) => {
+    const [id, name] = columns[i];
+    if (state.sort === id) th.setAttribute("aria-sort", state.down ? "descending" : "ascending");
+    th.replaceChildren(el("button", {onclick: () => { state.down = state.sort === id ? !state.down : id === "profit"; state.sort = id; render(); }}, name + (state.sort === id ? state.down ? " ↓" : " ↑" : "")));
+  });
+  return box;
+}
+function trades() {
+  const p = P(), id = state.sort;
+  const list = p.trades.filter(t => (!state.only || t.stock === state.only) && (!state.result || (state.result === "win") === t.profit > 0))
+    .sort((a, b) => (typeof a[id] === "string" ? a[id].localeCompare(b[id]) : a[id] - b[id]) * (state.down ? -1 : 1));
+  const total = list.reduce((sum, t) => sum + t.profit, 0), choose = (name, options, field) => el("label", {}, name, el("select", {id: field, onchange: e => { state[field] = e.target.value; render(); }}, options.map(([value, text]) => el("option", {value, selected: state[field] === value}, text))));
+  return [
+    el("h1", {}, "Every trade, with nothing hidden"),
+    el("p", {className: "soft"}, `${p.label}. Select a trade to see the decision behind it, or a column name to sort.`),
+    el("div", {className: "controls"}, choose("Stock", [["", "All stocks"], ...Object.keys(p.stocks).map(s => [s, s])], "only"), choose("Result", [["", "All trades"], ["win", "Made money"], ["loss", "Lost money"]], "result")),
+    el("div", {className: "stack"}, card(`${list.length} trades, total ${total < 0 ? "loss" : "profit"} ${rupees(total)}`, null, tradeTable(list, t => { state.stock = t.stock; state.day = t.in - 1; location.hash = "decisions"; }, true)))];
+}
+
+function factors() {
+  const values = data.factors.flatMap(f => Object.values(f.helped)), biggest = Math.max(...values.map(Math.abs)), tested = "test" in data.factors[0].helped;
+  const bar = value => value === undefined ? "Sealed" : el("div", {style: "display:flex;gap:10px;align-items:center;justify-content:flex-end"}, el("div", {className: "zero"}, el("span", {className: value < 0 ? "neg" : "", style: `width:${Math.abs(value) / biggest * 100}%`})), el("span", {style: "min-width:44px"}, sign(value) + Math.abs(value).toFixed(2)));
+  return [
+    el("h1", {}, "Did each factor help?"),
+    el("p", {className: "soft"}, "We removed one factor at a time and ran the whole system again. This screen compares fixed periods, so the period menu does not change it."),
+    el("div", {className: "stack"},
+      card("Sharpe ratio lost without the factor", "Sharpe compares return with how much it swings. Green, to the right: the factor helped. Red, to the left: the system did better without it.",
+        table(["Factor", "Question it asks", "2018-2023, rules chosen here", "2025-2026, unseen data"], data.factors.map(f => row(f.name, el("td", {className: "l wrap"}, f.question), bar(f.helped.development), bar(f.helped.test)))),
+        tested ? el("p", {style: "margin-top:14px"}, "Trend looked useless when we chose the rules, yet helped most on unseen data. One good backtest is not enough to judge a factor.") : null),
+      card("Each factor alone, 2018-2023", "Average stock return over the next 20 sessions after each vote. If the likely range includes zero, the difference could be chance.",
+        table(["Factor", "After a buy vote", "After a sell vote", "Difference", "Likely range"], data.factors.map(f => { const e = f.evidence; return row(f.name, signed(e.after_buy_vote), signed(e.after_sell_vote), signed(e.buy_minus_sell), `${signed(e.low)} to ${signed(e.high)}`); })))) ];
+}
+
+function histogram(luck) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), H = 230, size = .02;
+  svg.style.height = H + "px"; svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Returns of 200 runs with votes on the wrong dates, with our result marked");
+  redraw.push(() => {
+    svg.replaceChildren();
+    const W = svg.clientWidth || 500, first = Math.floor(Math.min(...luck.random_returns, luck.actual_return) / size), last = Math.floor(Math.max(...luck.random_returns, luck.actual_return) / size), bins = Array(last - first + 1).fill(0);
+    luck.random_returns.forEach(r => bins[Math.floor(r / size) - first]++);
+    const x = v => (v / size - first) / bins.length * W, high = Math.max(...bins);
+    bins.forEach((n, i) => { if (!n) return; const h = n / high * (H - 62), bar = shape(svg, "rect", {x: i * W / bins.length + 1, width: W / bins.length - 2, y: H - 24 - h, height: h, rx: 3, fill: "var(--other)"}); shape(bar, "title", {}, `${n} runs from ${signed((first + i) * size, 0)} to ${signed((first + i + 1) * size, 0)}`); });
+    for (let i = 0; i <= bins.length; i += Math.ceil(bins.length / 6)) shape(svg, "text", {x: i / bins.length * W, y: H - 6, "text-anchor": i ? "middle" : "start"}, signed((first + i) * size, 0));
+    const a = x(luck.actual_return), end = a > W / 2;
+    shape(svg, "line", {x1: a, x2: a, y1: 8, y2: H - 24, stroke: "var(--ours)", "stroke-width": 3});
+    shape(svg, "text", {x: a + (end ? -8 : 8), y: 18, "text-anchor": end ? "end" : "start", style: "fill:var(--ink);font-weight:600;font-size:14px"}, `Our result ${signed(luck.actual_return)}`);
+  });
+  return svg;
+}
+function trust() {
+  const p = P(), f = p.worst_fall, same = p.same_exposure, luck = data.luck, seal = data.seal, checked = data.periods.reduce((n, q) => n + q.audit.trades_checked, 0);
+  const sealText = !seal ? "The 2025-2026 data is still sealed. Run with --final to open it." : seal.first_system_tested
+    ? `The rules were final before the 2025-2026 data was opened, and have not changed since. Fingerprint: ${seal.system}.` : "Warning: the rules changed after the final data was first opened. Do not treat that result as unseen.";
+  return [
+    el("h1", {}, "Can you trust these numbers?"),
+    el("p", {className: "soft"}, "We tried to prove our own result wrong. This is what we found."),
+    el("div", {className: "stack"},
+      el("div", {className: "half"},
+        card("The final test was sealed", null, el("p", {}, sealText)),
+        card(`${checked} trades checked twice`, null, el("p", {}, `Separate code rebuilt every trade from raw prices and found ${data.periods.reduce((n, q) => n + q.audit.problems, 0)} problems. Automatic tests also change future prices and confirm that past decisions stay the same.`))),
+      el("div", {className: "half"},
+        card("When the market fell hardest", `${day(f.from)} to ${day(f.to)}. The period menu changes this card and the next.`, table(["", "Change"], [row("Buy and hold", signed(f.buy_and_hold)), row("Our system", signed(f.system))])),
+        card("Is it better than simply investing less?", `Our system had ${percent(p.strategy.average_invested, 0)} of its money invested on average.`, table(["", "Return", "Largest fall"], [row("Our system", signed(p.strategy.total_return), percent(p.strategy.max_drawdown)), row("Buy and hold, same amount invested", signed(same.total_return), percent(same.max_drawdown))]))),
+      luck ? card("Could the unseen result be luck?", `Yes. We moved the votes to wrong dates ${luck.runs} times. Our result beat ${percent(luck.share_of_random_runs_beaten)} of those runs. About 95% would be good evidence of skill.`, histogram(luck)) : null,
+      card(`All ${data.search.length} rule combinations we tried`, "2018-2023 only. The first row has the best Sharpe ratio, so we chose it.", table(["Buy score", "Sell score", "Stop distance", "Stop follows price", "Return", "Sharpe", "Largest fall", "Trades"], data.search.map(r => row(r.entry.toFixed(1), r.exit.toFixed(1).replace("-", "−"), `${r.atr_multiple} × daily range`, r.trailing_stop ? "Yes" : "No", signed(r.total_return), r.sharpe.toFixed(2).replace("-", "−"), percent(r.max_drawdown), r.trades)), "tall")),
+      card("Data", null, el("p", {}, `${data.quality.sessions.toLocaleString("en-IN")} trading days from Yahoo Finance, ${day(data.quality.first)} to ${day(data.quality.last)}. We found ${data.quality.duplicate_rows_removed} repeated rows and ${data.quality.impossible_price_rows_removed} impossible prices, and removed ${data.quality.no_trading_days_removed.length} days on which most stocks showed no trading.`)))];
+}
+
+/* Navigation */
+const screens = {overview, decisions, trades, factors, trust};
+function render() {
+  const name = location.hash.slice(1) in screens ? location.hash.slice(1) : "overview", focus = document.activeElement?.id;
+  redraw = [];
+  $("view").replaceChildren(...screens[name]());
+  redraw.forEach(draw => draw());
+  document.querySelectorAll("nav a").forEach(a => a.hash === "#" + name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (focus) $(focus)?.focus();
+}
+const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+const nameTheme = () => { $("theme").textContent = dark() ? "Light mode" : "Dark mode"; };
+$("theme").onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; nameTheme(); };
+data.periods.forEach((p, i) => $("period").add(new Option(p.label, i)));
+$("period").value = state.period;
+$("period").onchange = event => { state.period = +event.target.value; state.day = null; render(); };
+addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+addEventListener("resize", () => redraw.forEach(draw => draw()));
+nameTheme();
+render();
+</script>
+</html>
