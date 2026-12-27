@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from . import backtest, config, data, experiments, metrics, report, seal
+from . import backtest, config, data, experiments, explorer, metrics, report, robustness, seal
 
 
 def main(arguments: list[str] | None = None) -> None:
@@ -35,20 +35,34 @@ def main(arguments: list[str] | None = None) -> None:
     names = ["development", "validation"] + (["test"] if options.final else [])
     periods = {name: _period(market, signals, settings, name) for name in names}
 
+    luck = robustness.timing_luck(market, signals, settings, "test") if options.final else None
+
     print("4/4 Writing the report")
     last = periods[names[-1]]["result"]
     latest = last.decisions[last.decisions.date == last.decisions.date.max()]
     trades = last.trades.sort_values("profit")
     examples = trades.iloc[[0, 1, 2, -3, -2, -1]] if len(trades) > 6 else trades
-    page = report.write(options.output, {
-        "config": settings, "quality": quality, "seal": opened, "periods": periods, "search": search,
-        "ablation": ablation, "evidence": evidence,
-        "test_ablation": experiments.ablation(market, signals, settings, "test") if options.final else None,
-        "latest": latest.set_index("stock").drop(columns="date"), "latest_date": latest.date.iloc[0].date(),
-        "examples": examples.set_index("stock").drop(columns=["shares", "costs"]),
-    })
+    page = report.write(
+        options.output,
+        {
+            "config": settings,
+            "quality": quality,
+            "seal": opened,
+            "periods": periods,
+            "search": search,
+            "ablation": ablation,
+            "evidence": evidence,
+            "test_ablation": experiments.ablation(market, signals, settings, "test") if options.final else None,
+            "latest": latest.set_index("stock").drop(columns="date"),
+            "latest_date": latest.date.iloc[0].date(),
+            "luck": luck,
+            "examples": examples.set_index("stock").drop(columns=["shares", "costs"]),
+        },
+    )
+    explorer.write(options.output / "explorer.html", market, signals, periods, settings)
     _print_results(periods, opened)
-    print(f"\nFull report: {page.resolve()}")
+    print(f"\nFull report:       {page.resolve()}")
+    print(f"Decision explorer: {(options.output / 'explorer.html').resolve()}")
 
 
 def _period(market: data.Market, signals: backtest.Signals, settings: dict, name: str) -> dict:
@@ -56,14 +70,25 @@ def _period(market: data.Market, signals: backtest.Signals, settings: dict, name
     result = backtest.run(market, signals, settings, *span, log_decisions=True)
     hold = backtest.buy_and_hold(market, settings, *span)
     nifty = market.nifty.loc[result.equity.index]
+    numbers = metrics.summary(result, settings)
     return {
-        "result": result, "equity": result.equity, "hold_equity": hold,
-        "strategy": metrics.summary(result, settings), "benchmark": metrics.curve(hold, capital),
-        "nifty": metrics.curve(nifty, nifty.iloc[0]), "sharpe_range": metrics.sharpe_range(result.equity, capital),
+        "audit": robustness.audit(market, result, settings),
+        "same_exposure": robustness.same_exposure(hold, capital, numbers["average_invested"]),
+        "worst_fall": robustness.worst_fall(result.equity, hold),
+        "result": result,
+        "equity": result.equity,
+        "hold_equity": hold,
+        "strategy": numbers,
+        "benchmark": metrics.curve(hold, capital),
+        "nifty": metrics.curve(nifty, nifty.iloc[0]),
+        "sharpe_range": metrics.sharpe_range(result.equity, capital),
         "monthly": metrics.monthly_returns(result.equity, capital),
-        "yearly": metrics.yearly_returns(result.equity, capital).to_frame("system").join(
-            metrics.yearly_returns(hold, capital).to_frame("buy and hold")).map("{:.1%}".format),
-        "first": result.equity.index[0].date(), "last": result.equity.index[-1].date(),
+        "yearly": metrics.yearly_returns(result.equity, capital)
+        .to_frame("system")
+        .join(metrics.yearly_returns(hold, capital).to_frame("buy and hold"))
+        .map("{:.1%}".format),
+        "first": result.equity.index[0].date(),
+        "last": result.equity.index[-1].date(),
     }
 
 
@@ -72,9 +97,12 @@ def _print_results(periods: dict, opened: dict | None) -> None:
     for name, p in periods.items():
         own, hold = p["strategy"], p["benchmark"]
         met = f"{own['months_target_met']}/{own['months']}"
-        print(f"{name + ' system':24}{own['total_return']:>9.1%}{own['sharpe']:>8.2f}{own['max_drawdown']:>10.1%}"
-              f"{own.get('win_rate', 0):>10.1%}{own['trades']:>8}{met:>12}")
-        print(f"{name + ' buy & hold':24}{hold['total_return']:>9.1%}{hold['sharpe']:>8.2f}"
-              f"{hold['max_drawdown']:>10.1%}")
+        print(
+            f"{name + ' system':24}{own['total_return']:>9.1%}{own['sharpe']:>8.2f}{own['max_drawdown']:>10.1%}"
+            f"{own.get('win_rate', 0):>10.1%}{own['trades']:>8}{met:>12}"
+        )
+        print(
+            f"{name + ' buy & hold':24}{hold['total_return']:>9.1%}{hold['sharpe']:>8.2f}{hold['max_drawdown']:>10.1%}"
+        )
     if opened and not opened["first_system_tested"]:
         print("\nWARNING: the system changed after the test data was first opened. The test is no longer unseen.")

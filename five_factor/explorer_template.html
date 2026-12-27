@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision explorer</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--soft:#666;--line:#e4e4e4;--price:#257de0;--good:#0aac23;--bad:#dc3c3d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#333;--price:#338ced}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:24px 18px 50px}
+h1{font-size:24px;margin:0}h2{font-size:16px;margin:0 0 8px}p{margin:4px 0 16px;color:var(--soft)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:end}
+label{display:grid;font-size:13px;color:var(--soft)}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 11px;min-height:38px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--price);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+svg{display:block;width:100%;height:390px;touch-action:pan-y;cursor:crosshair}
+svg text{fill:var(--soft);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--soft)}
+.up{color:var(--good)}.down{color:var(--bad)}
+#decision{font-size:28px;font-weight:650;line-height:1.2}
+.vote{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.vote b{font-variant-numeric:tabular-nums}.vote small{display:block;color:var(--soft);font-size:13px}
+.scroll{overflow:auto;max-height:340px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}th{color:var(--soft);font-weight:500}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--page)}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+<main>
+<h1>Decision explorer</h1>
+<p>Point at the chart to see how the five votes became a decision at that day's close. Click to keep a day selected.</p>
+<div class="controls">
+  <label>Period<select id="period"></select></label>
+  <label>Stock<select id="stock"></select></label>
+  <button id="back">Previous day</button><button id="next">Next day</button><button id="trade">Next buy</button>
+</div>
+<div class="grid">
+  <section class="card">
+    <h2 id="title"></h2>
+    <svg id="chart" role="img" aria-labelledby="title" tabindex="0"></svg>
+    <div class="legend"><span><b style="color:var(--price)">&#9473;</b> Closing price, rupees</span><span><b class="up">&#9650;</b> Bought</span><span><b class="down">&#9660;</b> Sold</span></div>
+  </section>
+  <section class="card" aria-live="polite">
+    <div id="day" style="color:var(--soft)"></div><div id="decision"></div><div id="score"></div>
+    <div id="votes" style="margin-top:12px"></div>
+  </section>
+</div>
+<section class="card" style="margin-top:14px"><h2 id="tradeTitle"></h2><div class="scroll"><table>
+<thead><tr><th>Bought</th><th>Sold</th><th>Shares</th><th>Buy price</th><th>Sell price</th><th>Profit after costs</th><th>Why it was sold</th></tr></thead><tbody id="trades"></tbody></table></div></section>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", H = 390, PAD = {l: 56, r: 14, t: 16, b: 28};
+const rupees = n => n.toLocaleString("en-IN");
+let day = 0, width = 700, x, y;
+
+function make(tag, attributes, parent, text) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return parent.appendChild(node);
+}
+const period = () => data.periods[$("period").value], stock = () => period().stocks[$("stock").value];
+
+function draw() {
+  const svg = $("chart"), {dates} = period(), s = stock();
+  svg.replaceChildren();
+  width = svg.clientWidth || 700;
+  svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+  const prices = s.close.concat(s.trades.flatMap(t => [t.buy, t.sell]));
+  const step = niceStep((Math.max(...prices) - Math.min(...prices)) / 5);
+  const low = Math.floor(Math.min(...prices) / step) * step, high = Math.ceil(Math.max(...prices) / step) * step;
+  x = i => PAD.l + i / (dates.length - 1) * (width - PAD.l - PAD.r);
+  y = p => H - PAD.b - (p - low) / (high - low) * (H - PAD.t - PAD.b);
+  for (let p = low; p <= high + step / 2; p += step) {
+    make("line", {x1: PAD.l, x2: width - PAD.r, y1: y(p), y2: y(p), stroke: "var(--line)"}, svg);
+    make("text", {x: PAD.l - 8, y: y(p) + 4, "text-anchor": "end"}, svg, rupees(p));
+  }
+  const count = Math.max(2, Math.floor(width / 150));
+  for (let k = 0; k < count; k++) {
+    const i = Math.round(k * (dates.length - 1) / (count - 1));
+    make("text", {x: x(i), y: H - 6, "text-anchor": k === 0 ? "start" : k === count - 1 ? "end" : "middle"}, svg, dates[i].slice(0, 7));
+  }
+  make("path", {d: s.close.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p).toFixed(1)}`).join(""), fill: "none", stroke: "var(--price)", "stroke-width": 1.8, "stroke-linejoin": "round"}, svg);
+  for (const t of s.trades) { mark(svg, t.in, t.buy, 1); mark(svg, t.out, t.sell, -1); }
+  make("line", {id: "hair", y1: PAD.t, y2: H - PAD.b, stroke: "var(--soft)", "stroke-dasharray": "3 3"}, svg);
+  make("circle", {id: "dot", r: 5, fill: "var(--price)", stroke: "var(--card)", "stroke-width": 2}, svg);
+}
+function mark(svg, i, price, side) {
+  const a = x(i), b = y(price), d = 6 * side;
+  make("path", {d: `M${a} ${b - d}L${a - 6} ${b + d}L${a + 6} ${b + d}Z`, fill: side > 0 ? "var(--good)" : "var(--bad)", stroke: "var(--card)", "stroke-width": 1.5}, svg);
+}
+function niceStep(raw) {
+  const size = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 5, 10].find(m => m * size >= raw) * size;
+}
+function show(i) {
+  const {dates} = period(), s = stock();
+  i = Math.max(0, Math.min(dates.length - 1, i));
+  $("hair").setAttribute("x1", x(i)); $("hair").setAttribute("x2", x(i));
+  $("dot").setAttribute("cx", x(i)); $("dot").setAttribute("cy", y(s.close[i]));
+  $("day").textContent = `${dates[i]}, close ₹${rupees(s.close[i])}`;
+  const decision = s.decision[i];
+  $("decision").textContent = {BUY: "▲ Buy", SELL: "▼ Sell", HOLD: "Hold", "STAY OUT": "Stay out"}[decision];
+  $("decision").className = decision === "BUY" ? "up" : decision === "SELL" ? "down" : "";
+  const sign = n => (n > 0 ? "+" : n < 0 ? "−" : "");
+  $("score").textContent = `Score ${sign(s.score[i])}${Math.abs(s.score[i]).toFixed(1)}. Buy at +${data.entry} or more, sell at −${Math.abs(data.exit)} or less.`;
+  $("votes").replaceChildren(...data.factors.map((factor, k) => {
+    const vote = s.votes[k][i], row = document.createElement("div"), mark = document.createElement("b"), text = document.createElement("div"), small = document.createElement("small");
+    row.className = "vote"; mark.textContent = sign(vote) + Math.abs(vote); mark.className = vote > 0 ? "up" : vote < 0 ? "down" : "";
+    text.textContent = factor.name; small.textContent = factor.words[vote]; text.append(small); row.append(mark, text);
+    return row;
+  }));
+}
+function select(i) { day = Math.max(0, Math.min(period().dates.length - 1, i)); show(day); }
+function refresh() {
+  const p = period(), s = stock(), name = $("stock").value;
+  $("title").textContent = `${name}, ${p.label}`;
+  const total = s.trades.reduce((sum, t) => sum + t.profit, 0);
+  $("tradeTitle").textContent = `${s.trades.length} ${name} trades, total ${total < 0 ? "loss" : "profit"} ₹${rupees(Math.abs(total))}`;
+  $("trades").replaceChildren(...s.trades.map(t => {
+    const row = document.createElement("tr");
+    for (const value of [p.dates[t.in], p.dates[t.out], t.shares, rupees(t.buy), rupees(t.sell), (t.profit < 0 ? "−" : "+") + rupees(Math.abs(t.profit)), t.why]) row.insertCell().textContent = value;
+    row.onclick = () => select(t.in - 1);
+    return row;
+  }));
+  draw();
+  select(s.trades.length ? s.trades[0].in - 1 : 0);
+}
+data.periods.forEach((p, i) => $("period").add(new Option(p.label, i)));
+$("period").value = data.periods.length - 1;
+Object.keys(data.periods[0].stocks).forEach(name => $("stock").add(new Option(name, name)));
+$("period").onchange = $("stock").onchange = refresh;
+$("back").onclick = () => select(day - 1);
+$("next").onclick = () => select(day + 1);
+$("trade").onclick = () => { const later = stock().trades.find(t => t.in - 1 > day) || stock().trades[0]; if (later) select(later.in - 1); };
+const at = event => Math.round((event.clientX - $("chart").getBoundingClientRect().left - PAD.l) / (width - PAD.l - PAD.r) * (period().dates.length - 1));
+$("chart").onpointermove = event => show(at(event));
+$("chart").onpointerleave = () => show(day);
+$("chart").onclick = event => select(at(event));
+$("chart").onkeydown = event => { const move = {ArrowLeft: -1, ArrowRight: 1}[event.key]; if (move) { event.preventDefault(); select(day + move); } };
+addEventListener("resize", () => { draw(); show(day); });
+if (data.periods[0].stocks.SBIN) $("stock").value = "SBIN";
+refresh();
+</script>
+</html>
